@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: test-unit
+        name: Unit tests (node --test)
+        entry: npm run test:unit
+        language: system
+        pass_filenames: false
+        files: '^skills/'
