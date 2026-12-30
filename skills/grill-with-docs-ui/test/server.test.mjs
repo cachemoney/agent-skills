@@ -8,6 +8,20 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
+// Pre-commit and similar wrappers export repo-discovery env (GIT_DIR,
+// GIT_WORK_TREE, GIT_INDEX_FILE, ...) aimed at the real gitdir. Fixture
+// repos and server subprocesses must discover by cwd instead, or fixture
+// git config writes corrupt the outer repository's gitdir (core.bare).
+for (const key of Object.keys(process.env)) {
+  if (
+    /^(GIT_DIR|GIT_WORK_TREE|GIT_INDEX_FILE|GIT_OBJECT_DIRECTORY|GIT_ALTERNATE_OBJECT_DIRECTORIES|GIT_CEILING_DIRECTORIES|GIT_COMMON_DIR|GIT_GRAFT_FILE|GIT_NAMESPACE|GIT_CONFIG_PARAMETERS|GIT_CONFIG_GLOBAL|GIT_CONFIG_SYSTEM|GIT_CONFIG_COUNT|GIT_CONFIG_KEY_\d+|GIT_CONFIG_VALUE_\d+|GIT_AUTHOR_NAME|GIT_AUTHOR_EMAIL|GIT_COMMITTER_NAME|GIT_COMMITTER_EMAIL)$/.test(
+      key,
+    )
+  ) {
+    delete process.env[key];
+  }
+}
+
 const here = dirname(fileURLToPath(import.meta.url));
 const serverCandidates = [
   join(here, "..", "scripts", "server.mjs"),
