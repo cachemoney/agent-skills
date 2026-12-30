@@ -6,6 +6,7 @@
   "scripts": {
     "test:unit": "node --test skills/*/test/server.test.mjs",
     "test:e2e": "node test/run-e2e.mjs",
+    "test:e2e:standalone": "for f in skills/*/test/page.e2e.mjs; do node \"$f\" || exit 1; done",
     "test": "npm run test:unit && npm run test:e2e"
   },
   "devDependencies": {

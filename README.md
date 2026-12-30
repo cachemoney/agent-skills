@@ -26,6 +26,10 @@ npm run test:unit
 # Run Playwright E2E browser tests
 npm run test:e2e
 
+# Run the standalone browser E2E scripts (each skills/*/test/page.e2e.mjs)
+# They self-skip when Playwright or a Chromium browser is not available
+npm run test:e2e:standalone
+
 # Run complete test suite
 npm test
 ```
