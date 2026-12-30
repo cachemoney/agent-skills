@@ -6,6 +6,7 @@ A collection of custom polyglot skills for AI coding agents following the [Agent
 
 - **[`grill-with-docs-ui`](skills/grill-with-docs-ui)**: Relentless design and architecture interview on a local browser UI that sharpens decisions and produces ADRs and domain glossary (`CONTEXT.md`) in real time.
 - **[`wayfinder-ui`](skills/wayfinder-ui)**: Plan large architectural efforts too big for one session as an interactive map of decision tickets on a local browser UI. View the decision DAG, resolve frontier tickets, discuss alternatives, and push back the fog of war.
+- **[`to-wave-tickets`](skills/to-wave-tickets)**: Label GitHub issues as `wave-ready` candidates or create wave-bound tickets for the Machinist parallel-planner wave pipeline, enforcing the dispatch-label mutual exclusivity and per-repository wave gating.
 
 ## Architecture
 
