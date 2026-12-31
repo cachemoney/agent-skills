@@ -77,7 +77,7 @@ GDU_PATCH
 - Reverse dependency edges (`blocks`) and frontier recalculations are computed automatically by the server during patch validation.
 - `thread` messages append: include only new entries; timestamps are auto-filled if omitted.
 - `terms` merges by `term`.
-- `fog` merges by `id` (or appends new item if `id` is omitted).
+- `fog` merges by `id` (or appends new item if `id` is omitted). `{"id": X, "remove": true}` deletes that fog entry.
 
 ---
 
@@ -135,7 +135,7 @@ When a line arrives with `"type":"send"`, it contains an array of `actions` stag
    - `add_term` $\rightarrow$ Add or update `terms` entry `{ term, def, avoid }`.
      **Glossary Check:** Update `CONTEXT.md` inline in the repository with the new canonical term.
    - `explore` $\rightarrow$ Research and populate `ticket.explore: { rows: [{ option, pros: [...], cons: [...] }] }`. Be honest about pros and cons for each option.
-   - `graduate_fog` $\rightarrow$ Remove the item from `fog` and create a new ticket entry in `tickets` with the specified dependencies.
+   - `graduate_fog` $\rightarrow$ Remove the item from `fog` (`{"id": <fog_id>, "remove": true}`) and create a new ticket entry in `tickets` with the specified dependencies.
    - `rule_out_of_scope` $\rightarrow$ Set ticket's `status: "out_of_scope"` and record reason in `out_of_scope`.
    - `trigger_research` $\rightarrow$ Launch a background research subagent (see below).
    - `visualize` / `visual-feedback` $\rightarrow$ Trigger visual subagent redraw (see below).

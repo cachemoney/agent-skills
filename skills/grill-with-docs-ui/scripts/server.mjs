@@ -491,15 +491,24 @@ function patchTickets(current, list) {
 function patchFog(current, list) {
   if (!Array.isArray(list)) bad("fog in a patch must be an array of entries");
   const fsList = (current || []).slice();
+  const indexOf = (id) => fsList.findIndex((f) => isObj(f) && f.id === id);
   for (const item of list) {
     if (!isObj(item)) bad("fog entry must be an object");
-    if (item.id) {
-      const i = fsList.findIndex((f) => isObj(f) && f.id === item.id);
+    if (item.remove === true) {
+      if (typeof item.id !== "string" || !item.id) {
+        bad("fog removal entry needs the string id of the item to remove");
+      }
+      const i = indexOf(item.id);
+      if (i < 0) bad(`cannot remove fog entry ${JSON.stringify(item.id)}: not found`);
+      fsList.splice(i, 1);
+    } else if (item.id) {
+      const i = indexOf(item.id);
       if (i >= 0) fsList[i] = clean(item);
       else fsList.push(clean(item));
     } else {
-      const id = `fog-${fsList.length + 1}`;
-      fsList.push(clean({ id, ...item }));
+      let n = fsList.length + 1;
+      while (indexOf(`fog-${n}`) >= 0) n++;
+      fsList.push(clean({ id: `fog-${n}`, ...item }));
     }
   }
   return fsList;
