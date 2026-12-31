@@ -431,6 +431,50 @@ test("patch: merges fog, terms, and adrs properly", () => {
   assert.equal(state.adrs[0], "docs/adr/0001-partition-strategy.md");
 });
 
+test("patch: fog removal tombstones support the graduate_fog flow", () => {
+  const { session } = newSession(tmp("gdu-fog-del-"));
+  run(["patch", "--session", session], {
+    input: JSON.stringify({
+      fog: [
+        { id: "fog-1", title: "Cross-shard rollups", notes: "Analyze latency" },
+        { id: "fog-2", title: "Zero downtime schema migration" },
+      ],
+    }),
+  });
+
+  // The graduate_fog flow: remove the fog entry and create its ticket in one patch.
+  run(["patch", "--session", session], {
+    input: JSON.stringify({
+      fog: [{ id: "fog-1", remove: true }],
+      tickets: [{ id: "t1", title: "Cross-shard rollups", type: "grilling", question: "How do rollups work?" }],
+    }),
+  });
+  let state = JSON.parse(readFileSync(join(session, "state.json"), "utf8"));
+  assert.deepEqual(state.fog.map((f) => f.id), ["fog-2"]);
+  assert.equal(state.fog[0].title, "Zero downtime schema migration");
+  assert.deepEqual(state.tickets.map((t) => t.id), ["t1"]);
+
+  // Auto-assigned ids skip ids still in use after removals (no duplicate fog-2).
+  run(["patch", "--session", session], {
+    input: JSON.stringify({ fog: [{ title: "Backfill strategy" }] }),
+  });
+  state = JSON.parse(readFileSync(join(session, "state.json"), "utf8"));
+  assert.deepEqual(state.fog.map((f) => f.id), ["fog-2", "fog-3"]);
+
+  // Removing an unknown id rejects the whole patch and leaves state.json unchanged.
+  const before = readFileSync(join(session, "state.json"), "utf8");
+  assert.throws(
+    () => run(["patch", "--session", session], { input: JSON.stringify({ fog: [{ id: "fog-404", remove: true }] }) }),
+    /cannot remove fog entry "fog-404"/,
+  );
+  // A removal entry without an id is rejected too.
+  assert.throws(
+    () => run(["patch", "--session", session], { input: JSON.stringify({ fog: [{ remove: true }] }) }),
+    /fog removal entry needs the string id/,
+  );
+  assert.equal(readFileSync(join(session, "state.json"), "utf8"), before);
+});
+
 test("wait: blocks until new send newer than --after, timeout exits 3", async (t) => {
   const { session } = newSession(tmp("gdu-wait-"));
   const s = await startServe(session);

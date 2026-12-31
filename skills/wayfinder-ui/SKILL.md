@@ -64,6 +64,7 @@ WF_PATCH
 - `tickets` is keyed by `id`. Existing IDs merge fields. New IDs require `title` and `type` (`grilling`, `research`, `prototype`, `task`). Status defaults to `frontier` (or `blocked` if `blocked_by` is provided).
 - Reverse dependency edges (`blocks`) and frontier recalculations are computed automatically by the server during patch validation.
 - `thread` messages append: include only new entries; timestamps are auto-filled if omitted.
+- `fog` merges by `id` (or appends new item if `id` is omitted). `{"id": X, "remove": true}` deletes that fog entry.
 
 ---
 
@@ -117,7 +118,7 @@ When a line arrives with `"type":"send"`, it contains an array of `actions` stag
    - `create_ticket` $\rightarrow$ Create a new ticket entry in `tickets` with the specified dependencies and question.
    - `answer_ticket` $\rightarrow$ Set ticket's `status: "resolved"`, record `answer: { summary, option, text }`. Downstream blocked tickets automatically promote to `frontier`!
    - `thread_message` $\rightarrow$ Append `{ who: "user", text, at }` to ticket's `thread`, followed by your reply `{ who: "agent", text }`.
-   - `graduate_fog` $\rightarrow$ Remove the item from `fog` and create a new ticket entry in `tickets` with the specified dependencies.
+   - `graduate_fog` $\rightarrow$ Remove the item from `fog` (`{"id": <fog_id>, "remove": true}`) and create a new ticket entry in `tickets` with the specified dependencies.
    - `rule_out_of_scope` $\rightarrow$ Set ticket's `status: "out_of_scope"` and record reason in `out_of_scope`.
    - `trigger_research` $\rightarrow$ Launch a background research subagent (see below).
    - `finish_map` $\rightarrow$ Transition to Finish workflow.
